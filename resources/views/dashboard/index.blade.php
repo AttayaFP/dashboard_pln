@@ -771,6 +771,8 @@ const API_CHART = "{{ route('data.chart', [], false) }}";
 const API_RECORDS = "{{ route('data.records', [], false) }}";
 const API_DETAIL_BASE = "/data/records";
 const EXPORT_URL = "{{ route('export.csv', [], false) }}";
+const EXPORT_CHUNK_URL = "{{ route('data.export_chunk', [], false) }}";
+let isExporting = false;
 
 const charts = {};
 const loadedTabs = { overview: false, performance: false, temporal: false, marking: false, explorer: false };
@@ -1464,10 +1466,82 @@ function triggerFilterRefresh() {
     activateTab(activeTab);
 }
 
-function triggerExport() {
-    const search = document.getElementById('explorerSearch')?.value.trim() || '';
-    const params = buildParams({ search });
-    window.location.href = `${EXPORT_URL}?${params}`;
+async function triggerExport() {
+    if (isExporting) return;
+    isExporting = true;
+
+    const btnHeader = document.getElementById('btnExportHeader');
+    const btnExplorer = document.getElementById('btnExportExplorer');
+    const origHeaderHtml = btnHeader ? btnHeader.innerHTML : '';
+    const origExplorerHtml = btnExplorer ? btnExplorer.innerHTML : '';
+
+    const setExportProgress = (label) => {
+        const html = `<span class="spinner-border spinner-border-sm me-1"></span>${label}`;
+        if (btnHeader) {
+            btnHeader.innerHTML = html;
+            btnHeader.classList.add('disabled');
+        }
+        if (btnExplorer) {
+            btnExplorer.innerHTML = html;
+            btnExplorer.disabled = true;
+        }
+    };
+
+    try {
+        const search = document.getElementById('explorerSearch')?.value.trim() || '';
+        const chunks = [];
+        let after = 0;
+        let hasMore = true;
+        let totalRows = 0;
+
+        setExportProgress('Menyiapkan CSV...');
+
+        while (hasMore) {
+            const params = buildParams({ search, after, limit: 3500 });
+            const res = await fetch(`${EXPORT_CHUNK_URL}?${params}`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+            const text = await res.text();
+            if (text) chunks.push(text);
+
+            totalRows += Number(res.headers.get('X-Chunk-Count') || 0);
+            hasMore = res.headers.get('X-Has-More') === '1';
+            const nextAfter = Number(res.headers.get('X-Next-After') || 0);
+
+            setExportProgress(`Mengunduh (${fmtNum(totalRows)} baris)...`);
+
+            if (hasMore && nextAfter <= after) break;
+            after = nextAfter;
+        }
+
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+        const filename = `rekapitulasi_gangguan_2026_${stamp}.csv`;
+
+        const blob = new Blob(chunks, { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) {
+        console.error('Gagal mengekspor CSV:', err);
+        alert('Gagal mengekspor CSV: ' + (err.message || 'Terjadi kesalahan.'));
+    } finally {
+        if (btnHeader) {
+            btnHeader.innerHTML = origHeaderHtml;
+            btnHeader.classList.remove('disabled');
+        }
+        if (btnExplorer) {
+            btnExplorer.innerHTML = origExplorerHtml;
+            btnExplorer.disabled = false;
+        }
+        isExporting = false;
+    }
 }
 
 ['filterPosko', 'filterBulan', 'filterStatus', 'filterJenis', 'filterSumber', 'filterDispatch'].forEach(id => {

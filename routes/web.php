@@ -15,3 +15,5 @@ Route::get('/data/chart-data', [DashboardController::class, 'chartData'])->name(
 Route::get('/data/records', [DashboardController::class, 'records'])->name('data.records');
 Route::get('/data/records/{no}', [DashboardController::class, 'detail'])->name('data.detail')->whereNumber('no');
 Route::get('/export/csv', [DashboardController::class, 'exportCsv'])->name('export.csv');
+Route::get('/data/export-chunk', [DashboardController::class, 'exportChunk'])->name('data.export_chunk');
+Route::get('/api/export-chunk', [DashboardController::class, 'exportChunk'])->name('api.export_chunk');
