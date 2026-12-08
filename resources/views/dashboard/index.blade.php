@@ -766,11 +766,11 @@ const PLN_COLORS = [
     '#16A34A', '#0D9488', '#7C3AED', '#DB2777',
 ];
 
-const API_KPI = "{{ route('api.kpi') }}";
-const API_CHART = "{{ route('chart.data') }}";
-const API_RECORDS = "{{ route('api.records') }}";
-const API_DETAIL_BASE = "{{ url('/api/records') }}";
-const EXPORT_URL = "{{ route('export.csv') }}";
+const API_KPI = "{{ route('api.kpi', [], false) }}";
+const API_CHART = "{{ route('chart.data', [], false) }}";
+const API_RECORDS = "{{ route('api.records', [], false) }}";
+const API_DETAIL_BASE = "/api/records";
+const EXPORT_URL = "{{ route('export.csv', [], false) }}";
 
 const charts = {};
 const loadedTabs = { overview: false, performance: false, temporal: false, marking: false, explorer: false };
