@@ -766,10 +766,10 @@ const PLN_COLORS = [
     '#16A34A', '#0D9488', '#7C3AED', '#DB2777',
 ];
 
-const API_KPI = "{{ route('api.kpi', [], false) }}";
-const API_CHART = "{{ route('chart.data', [], false) }}";
-const API_RECORDS = "{{ route('api.records', [], false) }}";
-const API_DETAIL_BASE = "/api/records";
+const API_KPI = "{{ route('data.kpi', [], false) }}";
+const API_CHART = "{{ route('data.chart', [], false) }}";
+const API_RECORDS = "{{ route('data.records', [], false) }}";
+const API_DETAIL_BASE = "/data/records";
 const EXPORT_URL = "{{ route('export.csv', [], false) }}";
 
 const charts = {};

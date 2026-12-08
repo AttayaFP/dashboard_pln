@@ -10,4 +10,8 @@ Route::get('/api/kpi', [DashboardController::class, 'kpi'])->name('api.kpi');
 Route::get('/api/chart-data', [DashboardController::class, 'chartData'])->name('chart.data');
 Route::get('/api/records', [DashboardController::class, 'records'])->name('api.records');
 Route::get('/api/records/{no}', [DashboardController::class, 'detail'])->name('api.detail')->whereNumber('no');
+Route::get('/data/kpi', [DashboardController::class, 'kpi'])->name('data.kpi');
+Route::get('/data/chart-data', [DashboardController::class, 'chartData'])->name('data.chart');
+Route::get('/data/records', [DashboardController::class, 'records'])->name('data.records');
+Route::get('/data/records/{no}', [DashboardController::class, 'detail'])->name('data.detail')->whereNumber('no');
 Route::get('/export/csv', [DashboardController::class, 'exportCsv'])->name('export.csv');
